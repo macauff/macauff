@@ -47,6 +47,9 @@ New Features
 Bug Fixes
 ^^^^^^^^^
 
+- Fallback astrometric correction parameters in cases that would produce unphysical
+  final precisions. [#100]
+
 - Fixed minor indexing clash in ``csv_to_npy`` with photometric parameterisations
   of astrometric uncertainties, with ``best_index`` indexing. [#99]
 
