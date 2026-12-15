@@ -907,6 +907,17 @@ class AstrometricCorrections:
                     # Keep fit_sigs[:, 1] as the individual fits we
                     # were able to make.
                     self.fit_sigs[:, 0] = self.avg_sig[:, 0]
+                if not self.use_photometric_uncertainties and m_sig < 0.01 and n_sig < 0.001:
+                    # If an astro-to-astro fit gives a systematic correction
+                    # factor of sub-1 mas *and* we get a small faint-end slope
+                    # then we will likely end up with unphysically small
+                    # corrected uncertainties, so we bail out where we know we
+                    # have an issue.
+                    t = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                    warnings.warn(f"{t}, {self.file_name}: m = {m_sig:.4f} and n = {n_sig:.4f} are likely "
+                                  "to give unphysical corrected astrometric uncertainties, falling back to "
+                                  "m = 1, n = 0.")
+                    m_sig, n_sig = 1, 0
                 if self.use_photometric_uncertainties:
                     mn_sigs[index_, unc_index, 0] = m_sig
                     mn_sigs[index_, unc_index, 1] = n_sig
